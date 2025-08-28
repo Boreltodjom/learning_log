@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+{% load static %}
+{% load django_bootstrap5 %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Learning Log{% endblock %}</title>
+  {% bootstrap_css %}
+  {% bootstrap_javascript %}
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  <style>
+    /* Add styles for the wrapper */
+    #wrapper {
+      display: flex;
+      width: 100%;
+    }
+    
+    /* Add styles for the sidebar */
+    #sidebar {
+      width: 250px;
+      height: 100vh;
+      background-color: #f0f0f0;
+      padding: 20px;
+      transform: translateX(-250px);
+      transition: transform 0.3s ease-in-out;
+    }
+    
+    #sidebar.active {
+      transform: translateX(0);
+    }
+    
+    #sidebar .nav-links a {
+      color: #000;
+    }
+    
+    /* Add styles for the main content */
+    main {
+      flex-grow: 1;
+      padding: 20px;
+      transition: margin-left 0.3s ease-in-out;
+    }
+    
+    main.active {
+      margin-left: 250px;
+    }
+    
+    /* Add styles for the hamburger menu */
+    .hamburger-menu {
+      font-size: 30px;
+      cursor: pointer;
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 1;
+      color: #000;
+    }
+    
+    /* Add styles for the hello message */
+    .hello-message {
+      text-align: right;
+      margin-bottom: 20px;
+      color: #472038dc;
+      font-weight: lighter;
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hamburger menu -->
+  <div class="hamburger-menu" id="hamburger-menu">
+    &#9776;
+  </div>
+  <div id="wrapper">
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="logo-wrapper">
+        <a href="{% url 'learning_logs:index' %}">
+          <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo-img">
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="{% url 'learning_logs:index' %}" class="nav-item">Home</a>
+        <a href="{% url 'learning_logs:topics' %}" class="nav-item">Topics</a>
+        {% if user.is_authenticated %}
+          <form action="{% url 'accounts:logout' %}" method="post">
+            {% csrf_token %}
+            <button class="btn btn-outline-dark w-100 mt-3">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="nav-item">Register</a>
+          <a href="{% url 'accounts:login' %}" class="nav-item">Login</a>
+        {% endif %}
+      </nav>
+    </div>
+    <!-- Main content -->
+    <main>
+      {% if user.is_authenticated %}
+        <div class="hello-message">Welcome back {{ user.username }} 😃</div>
+      {% endif %}
+      <div class="glass-card p-4">
+        <div class="pb-3 mb-4 border-bottom border-secondary">
+          {% block page_header %}{% endblock %}
+        </div>
+        <div>
+          {% block content %}{% endblock %}
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    // Toggle sidebar
+    const hamburgerMenu = document.getElementById('hamburger-menu');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.querySelector('main');
+    hamburgerMenu.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      mainContent.classList.toggle('active');
+    });
+  </script>
+</body>
+</html>
